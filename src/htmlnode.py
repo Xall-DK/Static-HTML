@@ -47,7 +47,7 @@ class ParentNode(HTMLNode):
         if not self.children:
             raise ValueError("Missing children")
         current_string = ""
-        while self.children:
-            current_string += LeafNode(self.children).to_html()
+        for child in self.children:
+            current_string += child.to_html()
         return f"<{self.tag}{self.props_to_html()}>{current_string}</{self.tag}>"
             

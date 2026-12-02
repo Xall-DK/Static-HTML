@@ -63,3 +63,35 @@ class TestHTMLNode(unittest.TestCase):
             parent_node.to_html(),
             "<div><span><b>grandchild</b></span></div>",
         )
+
+    def test_to_html_with_children_2(self):
+        child_node = LeafNode("span", "child")
+        child_node_2 = LeafNode("i", "2nd_child")
+        parent_node = ParentNode("div", [child_node, child_node_2])
+        self.assertEqual(parent_node.to_html(), "<div><span>child</span><i>2nd_child</i></div>")
+
+    def test_to_html_with_2child_grandchildren(self):
+        grandchild_node = LeafNode("b", "grandchild")
+        child_node = ParentNode("span", [grandchild_node])
+        child_node_2 = LeafNode("i", "2nd_child")
+        parent_node = ParentNode("div", [child_node,child_node_2])
+        self.assertEqual(
+            parent_node.to_html(),
+            "<div><span><b>grandchild</b></span><i>2nd_child</i></div>",
+        )
+
+    def test_parent_to_html_tag_none(self):
+        child_node = LeafNode("span", "child")
+        parent_node = ParentNode(None, [child_node])
+        with self.assertRaises(ValueError):
+            parent_node.to_html()
+
+    def test_parent_to_html_child_none(self):
+        parent_node = ParentNode('b', None)
+        with self.assertRaises(ValueError):
+            parent_node.to_html()
+
+    
+
+if __name__ == "__main__":
+    unittest.main()
