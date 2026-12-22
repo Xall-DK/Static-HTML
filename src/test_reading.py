@@ -82,6 +82,12 @@ class TestTextNode(unittest.TestCase):
         )
         self.assertListEqual([("to boot dev", "https://www.boot.dev"), ("to youtube", "https://www.youtube.com/@bootdotdev")],matches)
 
+    def test_image_split_nolink(self):
+        node = TextNode("This is a text without a link", TextType.TEXT)
+        new_node = split_nodes_image([node])
+        self.assertEqual(new_node[0].text, "This is a text without a link")
+
+    
     def test_split_images(self):
         node = TextNode(
             "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)",
@@ -97,7 +103,57 @@ class TestTextNode(unittest.TestCase):
             ],
             new_nodes,
         )
+    def test_split_images2(self):
+        node = TextNode(
+            "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png)![second image](https://i.imgur.com/3elNhQu.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with an ", TextType.TEXT),
+                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode("second image", TextType.IMAGE, "https://i.imgur.com/3elNhQu.png"),
+            ],
+            new_nodes,
+        )
 
+    def test_split_images3(self):
+        node = TextNode(
+            "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with an ", TextType.TEXT),
+                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+            ],
+            new_nodes,
+        )
+
+    def test_split_images_withbold(self):
+        nodes = [
+            TextNode("a![x](u1)", TextType.TEXT),
+            TextNode("bold", TextType.BOLD),
+            TextNode("b![y](u2)", TextType.TEXT)
+        ]
+        new_nodes = split_nodes_image(nodes)
+        self.assertListEqual(
+            [
+                TextNode("a", TextType.TEXT),
+                TextNode("x", TextType.IMAGE, "u1"),
+                TextNode("bold", TextType.BOLD),
+                TextNode("b", TextType.TEXT),
+                TextNode("y", TextType.IMAGE, "u2")
+            ],
+            new_nodes,
+        )
+
+    def test_image_split_wronglink(self):
+        node = TextNode("wow ![not closed", TextType.TEXT)
+        new_node = split_nodes_image([node])
+        self.assertEqual(new_node[0].text, "wow ![not closed")
 
 
 if __name__ == "__main__":
